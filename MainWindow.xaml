@@ -1,0 +1,194 @@
+﻿<Window x:Class="SignalGenerator.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:WPF="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF"
+        Title="Лабораторная работа: Анализ и фильтрация сигналов" Height="850" Width="1200">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="380"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="15">
+
+                <TextBlock Text="1. Параметры моделирования" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                <Border Background="#F9F9F9" BorderBrush="#DDDDDD" BorderThickness="1" CornerRadius="5" Padding="10">
+                    <UniformGrid Columns="2">
+                        <TextBlock Text="Время (сек):" VerticalAlignment="Center" Margin="0,3"/>
+                        <TextBox x:Name="txtModelTime" Text="1" Margin="2"/>
+
+                        <TextBlock Text="Частота дискр. (Гц):" VerticalAlignment="Center" Margin="0,3"/>
+                        <TextBox x:Name="txtSampleFreq" Text="1000" Margin="2"/>
+
+                        <TextBlock Text="Период дискр. (сек):" VerticalAlignment="Center" Foreground="Gray" Margin="0,3"/>
+                        <TextBlock x:Name="lblSamplePeriod" Text="0.001" Margin="2" VerticalAlignment="Center"/>
+
+                        <TextBlock Text="Число отсчетов:" VerticalAlignment="Center" Foreground="Gray" Margin="0,3"/>
+                        <TextBlock x:Name="lblSampleCount" Text="1000" Margin="2" VerticalAlignment="Center"/>
+                    </UniformGrid>
+                </Border>
+
+                <Separator Margin="0,15"/>
+
+                <TextBlock Text="2. Компоненты сигналов" FontSize="16" FontWeight="Bold" Margin="0,0,0,5"/>
+                <DataGrid x:Name="dgSinusoids" Height="180" AutoGenerateColumns="False" CanUserAddRows="False" 
+                          BorderBrush="#DDDDDD" GridLinesVisibility="Horizontal">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Тип сигнала" Binding="{Binding SignalTypeName}" Width="1.5*"/>
+                        <DataGridTextColumn Header="Ампл." Binding="{Binding Amplitude}" Width="0.6*"/>
+                        <DataGridTextColumn Header="Част./Центр" Binding="{Binding Frequency}" Width="0.8*"/>
+                        <DataGridTextColumn Header="Фаз./Сигм." Binding="{Binding AdditionalParameter}" Width="0.8*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <UniformGrid Columns="2" Margin="0,8">
+                    <Button Content="➕ Добавить" Click="AddRow_Click" Margin="2" Padding="5"/>
+                    <Button Content="➖ Удалить" Click="RemoveRow_Click" Margin="2" Padding="5"/>
+                </UniformGrid>
+                <Button Content="🧹 Очистить список" Click="ClearRows_Click" Margin="2,0,2,5" Padding="5"/>
+
+                <Separator Margin="0,15"/>
+
+                <TextBlock Text="3. Выбор фильтра" FontSize="16" FontWeight="Bold" Margin="0,0,0,5"/>
+                <Border Background="#FFFBF0" BorderBrush="#FFE082" BorderThickness="1" CornerRadius="5" Padding="12">
+                    <StackPanel>
+                        <RadioButton x:Name="rbHenning" Content="Хеннинга (нерекурсивный)" IsChecked="True" Margin="0,2"/>
+                        <RadioButton x:Name="rbParabolic" Content="параболический (нерекурсивный)" Margin="0,2"/>
+                        <RadioButton x:Name="rbRec1" Content="1-го порядка (рекурсивный)" Margin="0,2"/>
+                        <RadioButton x:Name="rbRec2LPF" Content="2-го порядка (рекурсивный, ФНЧ)" Margin="0,2"/>
+                        <RadioButton x:Name="rbRec2HPF" Content="2-го порядка (рекурсивный, ФВЧ)" Margin="0,2"/>
+                        <RadioButton x:Name="rbRec2BPF" Content="2-го порядка (рекурсивный, ПФ)" Margin="0,2"/>
+                        <RadioButton x:Name="rbRec2BSF" Content="2-го порядка (рекурсивный, РФ)" Margin="0,2"/>
+
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Text="Частота среза:" Grid.Row="0" VerticalAlignment="Center" Margin="0,0,10,5"/>
+                            <TextBox x:Name="txtCutoff" Text="10" Grid.Row="0" Grid.Column="1" Margin="0,0,5,5"/>
+                            <TextBlock Text="Гц" Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" Margin="0,0,0,5"/>
+
+                            <TextBlock Text="Коэффициент r:" Grid.Row="1" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBox x:Name="txtCoeffR" Text="0,5" Grid.Row="1" Grid.Column="1" Margin="0,0,5,0"/>
+                        </Grid>
+
+                        <Button Content="Фильтровать сигнал" Margin="0,15,0,0" Height="35" 
+                                Background="#FFE082" FontWeight="SemiBold" Click="ApplyFilter_Click"/>
+                    </StackPanel>
+                </Border>
+
+                <Separator Margin="0,15"/>
+
+                <Button Content="🚀 МОДЕЛИРОВАТЬ И НАРИСОВАТЬ" Height="60" 
+                        Background="#007ACC" Foreground="White" FontSize="16" FontWeight="Bold"
+                        Click="ModelSignal_Click">
+                    <Button.Resources>
+                        <Style TargetType="Border">
+                            <Setter Property="CornerRadius" Value="8"/>
+                        </Style>
+                    </Button.Resources>
+                </Button>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid Grid.Column="1" Background="#EEEEEE">
+            <TabControl Margin="10">
+
+                <!-- Вкладка 1: Основной сигнал + панель видимости -->
+                <TabItem Header="Сигнал">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Основной график -->
+                        <Border Grid.Row="0" Background="White" CornerRadius="6" BorderBrush="#CCCCCC" BorderThickness="1">
+                            <WPF:WpfPlot x:Name="SignalPlot" Margin="8"/>
+                        </Border>
+
+                        <!-- Панель видимости (как на твоём скрине) -->
+                        <Border Grid.Row="1" Background="#F3F3F3" BorderBrush="#CCCCCC" BorderThickness="0,1,0,0" Padding="12">
+                            <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <CheckBox x:Name="checkShowHarmonic" Content="Показывать гармонический сигнал" 
+                                  IsChecked="True" Margin="12,0" Checked="DisplayOptionChanged" Unchecked="DisplayOptionChanged"/>
+                                <CheckBox x:Name="checkShowNoise" Content="Показывать сигнал помехи" 
+                                  IsChecked="True" Margin="12,0" Checked="DisplayOptionChanged" Unchecked="DisplayOptionChanged"/>
+                                <CheckBox x:Name="checkShowSum" Content="Показывать сумму" 
+                                  IsChecked="True" Margin="12,0" Checked="DisplayOptionChanged" Unchecked="DisplayOptionChanged"/>
+                                <CheckBox x:Name="checkShowFiltered" Content="Показывать фильтрованный сигнал" 
+                                  IsChecked="False" Margin="12,0" Checked="DisplayOptionChanged" Unchecked="DisplayOptionChanged"/>
+                            </WrapPanel>
+                        </Border>
+                    </Grid>
+                </TabItem>
+
+                <!-- Вкладка 2: Спектр амплитудный -->
+                <TabItem Header="Спектр амплитудный">
+                    <Border Background="White" CornerRadius="6" BorderBrush="#CCCCCC" BorderThickness="1">
+                        <WPF:WpfPlot x:Name="plotAmplitudeSpectrum" Margin="10"/>
+                    </Border>
+                </TabItem>
+
+                <!-- Вкладка 3: Спектр фазовый -->
+                <TabItem Header="Спектр фазовый">
+                    <Border Background="White" CornerRadius="6" BorderBrush="#CCCCCC" BorderThickness="1">
+                        <WPF:WpfPlot x:Name="plotPhaseSpectrum" Margin="10"/>
+                    </Border>
+                </TabItem>
+
+                <!-- Вкладка 4: АКФ и СПМ -->
+                <TabItem Header="АКФ и СПМ">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <WPF:WpfPlot x:Name="plotACF" Margin="8"/>
+                        <WPF:WpfPlot x:Name="plotPSD" Margin="8" Grid.Column="1"/>
+                    </Grid>
+                </TabItem>
+
+                <!-- Вкладка 5: Результаты фильтрации (как на твоём скрине) -->
+                <TabItem Header="Результаты фильтрации">
+                    <Grid Background="White">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <WPF:WpfPlot x:Name="FilteredPlot" Grid.Row="0" Margin="10"/>
+                        <Border Grid.Row="1" Background="#F0F7FF" BorderBrush="#007ACC" BorderThickness="0,2,0,0" Padding="20">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <StackPanel Margin="20,0">
+                                    <TextBlock Text="Эффективность подавления:" FontSize="12" Foreground="#555"/>
+                                    <TextBlock x:Name="lblEfficiencyTab" Text="--- dB" FontSize="20" FontWeight="Bold" Foreground="DarkGreen"/>
+                                </StackPanel>
+                                <Separator Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}" Margin="20,0"/>
+                                <StackPanel Margin="20,0">
+                                    <TextBlock Text="СКЗ остаточного шума (RMS):" FontSize="12" Foreground="#555"/>
+                                    <TextBlock x:Name="lblRMSTab" Text="---" FontSize="20" FontWeight="Bold" Foreground="DarkRed"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </TabItem>
+
+                <!-- Вкладка 6: Гистограмма (по желанию) -->
+                <TabItem Header="Гистограмма">
+                    <Border Background="White" CornerRadius="6" BorderBrush="#CCCCCC" BorderThickness="1">
+                        <WPF:WpfPlot x:Name="plotHistogram" Margin="10"/>
+                    </Border>
+                </TabItem>
+
+            </TabControl>
+        </Grid>
+    </Grid>
+</Window>
